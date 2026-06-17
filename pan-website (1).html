@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAN — Proximity Aid Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#11151c;
+    --ink-soft:#191f29;
+    --panel:#1d2430;
+    --paper:#f6f3ec;
+    --paper-dim:#c9c6bd;
+    --flare:#ff6a39;
+    --flare-dim:#7a3a23;
+    --signal-green:#3fa66f;
+    --hairline:rgba(246,243,236,0.12);
+    --hairline-strong:rgba(246,243,236,0.22);
+    --display:'Space Grotesk', sans-serif;
+    --body:'Inter', sans-serif;
+    --mono:'JetBrains Mono', monospace;
+  }
+
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+
+  body{
+    background:var(--ink);
+    color:var(--paper);
+    font-family:var(--body);
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important; animation-iteration-count:1 !important; transition-duration:0.001ms !important;}
+  }
+
+  a{color:inherit;text-decoration:none;}
+
+  .wrap{
+    max-width:1180px;
+    margin:0 auto;
+    padding:0 32px;
+  }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position:fixed;
+    top:0;left:0;right:0;
+    z-index:100;
+    background:rgba(17,21,28,0.82);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--hairline);
+  }
+  .nav-inner{
+    max-width:1180px;
+    margin:0 auto;
+    padding:18px 32px;
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+  .logo{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    font-family:var(--display);
+    font-weight:700;
+    font-size:1.25rem;
+    letter-spacing:0.01em;
+  }
+  .logo-mark{
+    width:22px;height:22px;
+    position:relative;
+    flex-shrink:0;
+  }
+  .logo-mark span{
+    position:absolute;
+    border-radius:50%;
+    border:1.6px solid var(--flare);
+    inset:0;
+  }
+  .logo-mark .dot{
+    position:absolute;
+    width:6px;height:6px;
+    background:var(--flare);
+    border-radius:50%;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+    border:none;
+  }
+  .nav-links{
+    display:flex;
+    gap:36px;
+    font-size:0.92rem;
+    color:var(--paper-dim);
+  }
+  .nav-links a:hover{color:var(--paper);}
+  .nav-cta{
+    font-family:var(--mono);
+    font-size:0.8rem;
+    border:1px solid var(--hairline-strong);
+    padding:9px 16px;
+    border-radius:3px;
+    color:var(--paper);
+  }
+  .nav-cta:hover{border-color:var(--flare);color:var(--flare);}
+  @media (max-width:760px){
+    .nav-links{display:none;}
+  }
+
+  /* ---------- HERO ---------- */
+  .hero{
+    position:relative;
+    padding:168px 0 100px;
+    border-bottom:1px solid var(--hairline);
+    overflow:hidden;
+  }
+  .hero-grid{
+    display:grid;
+    grid-template-columns:1.05fr 0.95fr;
+    gap:60px;
+    align-items:center;
+  }
+  @media (max-width:900px){
+    .hero-grid{grid-template-columns:1fr; gap:64px;}
+  }
+
+  .eyebrow{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--flare);
+    letter-spacing:0.12em;
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:26px;
+  }
+  .eyebrow::before{
+    content:'';
+    width:7px;height:7px;
+    border-radius:50%;
+    background:var(--flare);
+    box-shadow:0 0 0 0 rgba(255,106,57,0.6);
+    animation:livepulse 2s infinite;
+  }
+  @keyframes livepulse{
+    0%{box-shadow:0 0 0 0 rgba(255,106,57,0.55);}
+    70%{box-shadow:0 0 0 7px rgba(255,106,57,0);}
+    100%{box-shadow:0 0 0 0 rgba(255,106,57,0);}
+  }
+
+  h1{
+    font-family:var(--display);
+    font-weight:700;
+    font-size:clamp(2.6rem, 5vw, 4.1rem);
+    line-height:1.04;
+    letter-spacing:-0.01em;
+  }
+  h1 em{
+    font-style:normal;
+    color:var(--flare);
+  }
+  .hero-sub{
+    margin-top:24px;
+    font-size:1.12rem;
+    line-height:1.6;
+    color:var(--paper-dim);
+    max-width:480px;
+  }
+  .hero-ctas{
+    margin-top:38px;
+    display:flex;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .btn{
+    font-family:var(--body);
+    font-weight:600;
+    font-size:0.95rem;
+    padding:14px 26px;
+    border-radius:3px;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    transition:transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+  .btn-primary{
+    background:var(--flare);
+    color:#1a0e08;
+  }
+  .btn-primary:hover{transform:translateY(-1px); background:#ff7e54;}
+  .btn-ghost{
+    border:1px solid var(--hairline-strong);
+    color:var(--paper);
+  }
+  .btn-ghost:hover{border-color:var(--paper-dim);}
+
+  .hero-meta{
+    margin-top:46px;
+    display:flex;
+    gap:34px;
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--paper-dim);
+  }
+  .hero-meta b{
+    color:var(--paper);
+    font-size:1.3rem;
+    font-family:var(--display);
+    display:block;
+    margin-bottom:4px;
+  }
+
+  /* ---------- RADAR (signature element) ---------- */
+  .radar-wrap{
+    position:relative;
+    aspect-ratio:1/1;
+    width:100%;
+    max-width:480px;
+    margin:0 auto;
+  }
+  .radar-ring{
+    position:absolute;
+    border:1px solid var(--hairline-strong);
+    border-radius:50%;
+    top:50%;left:50%;
+    transform:translate(-50%,-50%);
+  }
+  .r1{width:100%;height:100%;}
+  .r2{width:74%;height:74%;}
+  .r3{width:48%;height:48%;}
+  .r4{width:22%;height:22%;border-color:rgba(255,106,57,0.4);}
+
+  .radar-sweep{
+    position:absolute;
+    top:50%;left:50%;
+    width:50%;
+    height:1px;
+    background:linear-gradient(90deg, rgba(255,106,57,0.85), rgba(255,106,57,0));
+    transform-origin:0 50%;
+    animation:sweep 4s linear infinite;
+  }
+  @keyframes sweep{
+    from{transform:rotate(0deg);}
+    to{transform:rotate(360deg);}
+  }
+
+  .you-dot{
+    position:absolute;
+    top:50%;left:50%;
+    width:10px;height:10px;
+    background:var(--paper);
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+    z-index:5;
+  }
+  .you-dot::after{
+    content:'YOU';
+    position:absolute;
+    font-family:var(--mono);
+    font-size:0.62rem;
+    color:var(--paper-dim);
+    top:14px;
+    left:50%;
+    transform:translateX(-50%);
+    white-space:nowrap;
+  }
+
+  .ping{
+    position:absolute;
+    width:8px;height:8px;
+    border-radius:50%;
+    background:var(--flare);
+    transform:translate(-50%,-50%);
+  }
+  .ping::before{
+    content:'';
+    position:absolute;
+    inset:-6px;
+    border-radius:50%;
+    border:1px solid var(--flare);
+    opacity:0;
+    animation:ringout 2.6s ease-out infinite;
+  }
+  @keyframes ringout{
+    0%{opacity:0.9; transform:scale(0.4);}
+    100%{opacity:0; transform:scale(2.6);}
+  }
+  .ping-label{
+    position:absolute;
+    font-family:var(--mono);
+    font-size:0.64rem;
+    color:var(--paper-dim);
+    white-space:nowrap;
+  }
+
+  .p1{top:22%; left:62%;}
+  .p1-d{animation-delay:0s;}
+  .p2{top:68%; left:30%;}
+  .p2-d{animation-delay:0.9s;}
+  .p3{top:38%; left:20%;}
+  .p3-d{animation-delay:1.7s;}
+
+  /* ---------- SECTION SCAFFOLDING ---------- */
+  section{
+    padding:96px 0;
+    border-bottom:1px solid var(--hairline);
+  }
+  .section-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-end;
+    gap:30px;
+    margin-bottom:56px;
+    flex-wrap:wrap;
+  }
+  .section-tag{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--flare);
+    letter-spacing:0.1em;
+    text-transform:uppercase;
+    margin-bottom:14px;
+    display:block;
+  }
+  h2{
+    font-family:var(--display);
+    font-weight:600;
+    font-size:clamp(1.8rem,3vw,2.5rem);
+    line-height:1.15;
+    max-width:560px;
+  }
+  .section-note{
+    font-size:0.95rem;
+    color:var(--paper-dim);
+    max-width:300px;
+    line-height:1.55;
+  }
+
+  /* ---------- HOW IT WORKS ---------- */
+  .flow{
+    display:grid;
+    grid-template-columns:repeat(4,1fr);
+    gap:1px;
+    background:var(--hairline);
+    border:1px solid var(--hairline);
+  }
+  @media (max-width:900px){
+    .flow{grid-template-columns:1fr;}
+  }
+  .flow-step{
+    background:var(--ink);
+    padding:34px 28px 38px;
+    position:relative;
+  }
+  .flow-num{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--paper-dim);
+  }
+  .flow-time{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--flare);
+    float:right;
+  }
+  .flow-step h3{
+    font-family:var(--display);
+    font-size:1.18rem;
+    font-weight:600;
+    margin:26px 0 12px;
+  }
+  .flow-step p{
+    font-size:0.92rem;
+    color:var(--paper-dim);
+    line-height:1.55;
+  }
+
+  /* ---------- USE CASES ---------- */
+  .cases{
+    display:grid;
+    grid-template-columns:repeat(3,1fr);
+    gap:1px;
+    background:var(--hairline);
+    border:1px solid var(--hairline);
+  }
+  @media (max-width:900px){
+    .cases{grid-template-columns:1fr;}
+  }
+  .case{
+    background:var(--ink-soft);
+    padding:32px 28px;
+  }
+  .case-radius{
+    font-family:var(--mono);
+    font-size:0.74rem;
+    color:var(--signal-green);
+    margin-bottom:18px;
+  }
+  .case h3{
+    font-family:var(--display);
+    font-size:1.1rem;
+    margin-bottom:10px;
+  }
+  .case p{
+    font-size:0.9rem;
+    color:var(--paper-dim);
+    line-height:1.55;
+  }
+
+  /* ---------- TRUST / SAFETY ---------- */
+  .trust-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:60px;
+  }
+  @media (max-width:900px){
+    .trust-grid{grid-template-columns:1fr; gap:40px;}
+  }
+  .trust-list{
+    display:flex;
+    flex-direction:column;
+    gap:28px;
+  }
+  .trust-item{
+    display:flex;
+    gap:18px;
+    padding-bottom:24px;
+    border-bottom:1px solid var(--hairline);
+  }
+  .trust-item:last-child{border-bottom:none;padding-bottom:0;}
+  .trust-icon{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--flare);
+    flex-shrink:0;
+    width:38px;
+  }
+  .trust-item h4{
+    font-family:var(--display);
+    font-size:1.02rem;
+    margin-bottom:6px;
+    font-weight:600;
+  }
+  .trust-item p{
+    font-size:0.9rem;
+    color:var(--paper-dim);
+    line-height:1.55;
+  }
+
+  .panel-card{
+    background:var(--panel);
+    border:1px solid var(--hairline);
+    border-radius:4px;
+    padding:30px;
+  }
+  .panel-card-top{
+    display:flex;
+    justify-content:space-between;
+    font-family:var(--mono);
+    font-size:0.72rem;
+    color:var(--paper-dim);
+    margin-bottom:22px;
+    padding-bottom:18px;
+    border-bottom:1px solid var(--hairline);
+  }
+  .panel-card-top .live{color:var(--signal-green);}
+  .req-row{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:13px 0;
+    border-bottom:1px solid var(--hairline);
+    font-size:0.88rem;
+  }
+  .req-row:last-child{border-bottom:none;}
+  .req-meta{display:flex; flex-direction:column; gap:3px;}
+  .req-meta b{font-weight:500;}
+  .req-meta span{font-family:var(--mono); font-size:0.72rem; color:var(--paper-dim);}
+  .req-dist{
+    font-family:var(--mono);
+    font-size:0.78rem;
+    color:var(--flare);
+    text-align:right;
+  }
+
+  /* ---------- FOUNDER ---------- */
+  .founder{
+    display:grid;
+    grid-template-columns:200px 1fr;
+    gap:48px;
+    align-items:start;
+  }
+  @media (max-width:760px){
+    .founder{grid-template-columns:1fr; gap:28px;}
+  }
+  .founder-card{
+    background:var(--panel);
+    border:1px solid var(--hairline);
+    border-radius:4px;
+    padding:24px;
+    text-align:center;
+  }
+  .founder-avatar{
+    width:96px;height:96px;
+    margin:0 auto 18px;
+    border-radius:50%;
+    background:linear-gradient(135deg, var(--flare), #b8431f);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:var(--display);
+    font-weight:700;
+    font-size:2rem;
+    color:#1a0e08;
+  }
+  .founder-card h4{
+    font-family:var(--display);
+    font-size:1.05rem;
+    margin-bottom:4px;
+  }
+  .founder-card .role{
+    font-family:var(--mono);
+    font-size:0.72rem;
+    color:var(--flare);
+    margin-bottom:14px;
+  }
+  .founder-card .study{
+    font-size:0.82rem;
+    color:var(--paper-dim);
+    line-height:1.5;
+    padding-top:14px;
+    border-top:1px solid var(--hairline);
+  }
+  .founder-quote{
+    font-family:var(--display);
+    font-size:1.4rem;
+    line-height:1.4;
+    font-weight:500;
+    margin-bottom:22px;
+  }
+  .founder-quote span{color:var(--flare);}
+  .founder-body p{
+    font-size:0.96rem;
+    color:var(--paper-dim);
+    line-height:1.7;
+    margin-bottom:16px;
+  }
+
+  /* ---------- CTA / FOOTER ---------- */
+  .cta-band{
+    text-align:center;
+    padding:90px 0;
+  }
+  .cta-band h2{margin:0 auto 30px; max-width:600px;}
+  .cta-band .hero-ctas{justify-content:center;}
+
+  footer{
+    padding:46px 0;
+  }
+  .footer-inner{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:18px;
+  }
+  .footer-inner .logo{font-size:1rem;}
+  footer p{
+    font-family:var(--mono);
+    font-size:0.74rem;
+    color:var(--paper-dim);
+  }
+
+  ::selection{background:var(--flare); color:#1a0e08;}
+
+  /* focus visibility */
+  a:focus-visible, button:focus-visible{
+    outline:2px solid var(--flare);
+    outline-offset:3px;
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-inner">
+    <div class="logo">
+      <div class="logo-mark"><span></span><span class="dot"></span></div>
+      PAN
+    </div>
+    <div class="nav-links">
+      <a href="#how">How it works</a>
+      <a href="#cases">Use cases</a>
+      <a href="#trust">Trust &amp; safety</a>
+      <a href="#founder">Founder</a>
+    </div>
+    <a href="#cta" class="nav-cta">Join waitlist</a>
+  </div>
+</nav>
+
+<section class="hero">
+  <div class="wrap hero-grid">
+    <div>
+      <div class="eyebrow">Live in your block, not just your city</div>
+      <h1>Help shouldn't<br>have to travel far.<br><em>Neither should you.</em></h1>
+      <p class="hero-sub">PAN — the Proximity Aid Network — connects you to real help within a few hundred metres. A neighbour with a jumper cable. A nurse three doors down. Someone awake at 2am who can just show up.</p>
+      <div class="hero-ctas">
+        <a href="#cta" class="btn btn-primary">Get early access →</a>
+        <a href="#how" class="btn btn-ghost">See how it works</a>
+      </div>
+      <div class="hero-meta">
+        <div><b>&lt;500m</b>average responder radius</div>
+        <div><b>&lt;4min</b>median first response</div>
+        <div><b>24/7</b>always listening locally</div>
+      </div>
+    </div>
+
+    <div class="radar-wrap" aria-hidden="true">
+      <div class="radar-ring r1"></div>
+      <div class="radar-ring r2"></div>
+      <div class="radar-ring r3"></div>
+      <div class="radar-ring r4"></div>
+      <div class="radar-sweep"></div>
+      <div class="you-dot"></div>
+
+      <div class="ping p1"></div>
+      <div class="ping-label" style="top:18%; left:64%;">140m · flat tyre</div>
+
+      <div class="ping p2"></div>
+      <div class="ping-label" style="top:71%; left:21%;">310m · need a charger</div>
+
+      <div class="ping p3"></div>
+      <div class="ping-label" style="top:33%; left:8%;">90m · locked out</div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-tag">How it works</span>
+        <h2>Four steps, all of them fast, none of them far.</h2>
+      </div>
+      <p class="section-note">No call centre. No dispatcher in another city. Just the shortest line between someone who needs help and someone who can give it.</p>
+    </div>
+    <div class="flow">
+      <div class="flow-step">
+        <span class="flow-num">01</span><span class="flow-time">0:00</span>
+        <h3>Send a ping</h3>
+        <p>Tap what you need — a ride, a tool, a hand, urgent care — and PAN broadcasts it only to verified people within your set radius.</p>
+      </div>
+      <div class="flow-step">
+        <span class="flow-num">02</span><span class="flow-time">0:45</span>
+        <h3>Nearby responders see it</h3>
+        <p>Anyone within range gets a quiet alert with distance, not your address. They decide if they can help before anything is shared.</p>
+      </div>
+      <div class="flow-step">
+        <span class="flow-num">03</span><span class="flow-time">2:10</span>
+        <h3>You're matched and connected</h3>
+        <p>The first capable responder accepts. You see their name, distance, and ETA. A live location pin opens only between you two.</p>
+      </div>
+      <div class="flow-step">
+        <span class="flow-num">04</span><span class="flow-time">closed</span>
+        <h3>Help arrives, ping closes</h3>
+        <p>Once it's resolved, the request closes and disappears from the network. Both sides rate the interaction to keep the radius trustworthy.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cases">
+  <div class="wrap">
+    <div class="section-head">
+      <div>
+        <span class="section-tag">Built for the in-between emergencies</span>
+        <h2>Not every crisis needs an ambulance. Most need a neighbour.</h2>
+      </div>
+      <p class="section-note">PAN isn't a replacement for emergency services — it's for everything that falls in the gap below them.</p>
+    </div>
+    <div class="cases">
+      <div class="case">
+        <div class="case-radius">RADIUS: 0–300m</div>
+        <h3>Everyday stuck moments</h3>
+        <p>Dead car battery, locked-out door, a stranded scooter, a phone at 1% with no charger in sight.</p>
+      </div>
+      <div class="case">
+        <div class="case-radius">RADIUS: 0–500m</div>
+        <h3>First-aid &amp; quiet health needs</h3>
+        <p>Someone nearby with a first-aid certificate, an EpiPen, or just the calm to sit with you until family arrives.</p>
+      </div>
+      <div class="case">
+        <div class="case-radius">RADIUS: 0–1km</div>
+        <h3>Late-night safety walks</h3>
+        <p>Request a verified walking companion for the last stretch home, visible only to people already heading your way.</p>
+      </div>
+      <div class="case">
+        <div class="case-radius">RADIUS: 0–500m</div>
+        <h3>Sudden caregiving gaps</h3>
+        <p>An elderly parent needs eyes on them for twenty minutes, or a child's school pickup falls through last minute.</p>
+      </div>
+      <div class="case">
+        <div class="case-radius">RADIUS: 0–800m</div>
+        <h3>Severe weather check-ins</h3>
+        <p>Flooded lanes, power cuts, heatwaves — PAN surfaces who nearby has supplies, shelter, or just working WiFi.</p>
+      </div>
+      <div class="case">
+        <div class="case-radius">RADIUS: 0–300m</div>
+        <h3>Student &amp; hostel emergencies</h3>
+        <p>Forgotten keys, a sick roommate, an exam-week crisis — help from the people who actually live where you live.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="trust">
+  <div class="wrap trust-grid">
+    <div>
+      <span class="section-tag">Trust &amp; safety</span>
+      <h2 style="margin-bottom:36px;">Proximity only works if it's safe.</h2>
+      <div class="trust-list">
+        <div class="trust-item">
+          <div class="trust-icon">01</div>
+          <div>
+            <h4>Verified responders only</h4>
+            <p>Every responder completes ID verification before they can see a single ping. Anonymous accounts can request help, never give it.</p>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">02</div>
+          <div>
+            <h4>Distance, not address</h4>
+            <p>Your exact location is never shown. Responders see a radius until a match is confirmed — then, and only then, a live pin opens between the two of you.</p>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">03</div>
+          <div>
+            <h4>Every ping is rated</h4>
+            <p>Responders build a trust score from past pings. Low-rated accounts lose radius range before they lose access entirely.</p>
+          </div>
+        </div>
+        <div class="trust-item">
+          <div class="trust-icon">04</div>
+          <div>
+            <h4>An off-ramp to real emergency lines</h4>
+            <p>If a ping looks like it needs police, fire, or paramedics, PAN surfaces local emergency numbers immediately, alongside the community response.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="panel-card" aria-hidden="true">
+      <div class="panel-card-top">
+        <span>NEARBY ACTIVITY</span>
+        <span class="live">● LIVE</span>
+      </div>
+      <div class="req-row">
+        <div class="req-meta"><b>Jump-start needed</b><span>Requested 2 min ago</span></div>
+        <div class="req-dist">120m</div>
+      </div>
+      <div class="req-row">
+        <div class="req-meta"><b>First-aid kit</b><span>Requested 6 min ago</span></div>
+        <div class="req-dist">340m</div>
+      </div>
+      <div class="req-row">
+        <div class="req-meta"><b>Walk-home companion</b><span>Requested 11 min ago</span></div>
+        <div class="req-dist">480m</div>
+      </div>
+      <div class="req-row">
+        <div class="req-meta"><b>Spare charger cable</b><span>Resolved · 14 min ago</span></div>
+        <div class="req-dist" style="color:var(--signal-green);">closed</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="founder">
+  <div class="wrap">
+    <span class="section-tag">From the founder</span>
+    <h2 style="margin-bottom:48px;">Why I'm building this between lectures.</h2>
+    <div class="founder">
+      <div class="founder-card">
+        <div class="founder-avatar">SU</div>
+        <h4>Shreya Uvaraj</h4>
+        <div class="role">Founder &amp; CEO, PAN</div>
+        <div class="study">Studying AI &amp; Data Science Engineering. Building PAN as both founder and engineer.</div>
+      </div>
+      <div class="founder-body">
+        <p class="founder-quote">"The help that actually changes a bad night is rarely an ambulance. It's <span>someone close enough to just show up.</span>"</p>
+        <p>I started PAN while studying AI and Data Science Engineering, after one too many nights where the nearest real help wasn't an app away — it was a person three streets over who never knew I needed them. Every emergency service I could open was built for cities, not for blocks.</p>
+        <p>PAN is my attempt to fix that gap with the tools I'm learning in class: lightweight matching models, trust scoring, and location systems that protect privacy by default. It's small by design — built for the radius you can actually trust, not the one an app pretends to cover.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="cta" class="cta-band">
+  <div class="wrap">
+    <span class="section-tag">Get early access</span>
+    <h2>Be part of the first network in your neighbourhood.</h2>
+    <div class="hero-ctas">
+      <a href="#" class="btn btn-primary">Join the waitlist →</a>
+      <a href="#" class="btn btn-ghost">Become a founding responder</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap footer-inner">
+    <div class="logo">
+      <div class="logo-mark"><span></span><span class="dot"></span></div>
+      PAN
+    </div>
+    <p>PROXIMITY AID NETWORK · BUILT BY SHREYA UVARAJ · © 2026</p>
+  </div>
+</footer>
+
+</body>
+</html>
